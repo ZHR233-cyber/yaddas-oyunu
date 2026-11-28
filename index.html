@@ -691,4 +691,77 @@
         if (Math.random() < knownMatchChance) {
           for (const [idx, sym] of botMemory.entries()) {
             if (idx !== firstIdx && sym === firstSym && cards[idx] && !cards[idx].matched && !cards[idx].flipped) {
-         
+         return idx;
+          }
+        }
+      }
+
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function bindBotModeControls() {
+      const botModeBtn =
+        document.getElementById("botModeBtn") ||
+        document.getElementById("btnBotMode") ||
+        document.querySelector('[data-mode="bot"]') ||
+        Array.from(document.querySelectorAll("button")).find((btn) =>
+          btn.textContent.toLowerCase().includes("bot")
+        );
+
+      const diffBox =
+        document.getElementById("botDifficultyBox") ||
+        document.getElementById("difficultyBox") ||
+        document.querySelector(".bot-difficulty, .difficulty-box, .difficulty-panel");
+
+      const levelButtons = Array.from(
+        document.querySelectorAll("[data-bot-level], [data-level], [data-diff], .bot-level-btn, .diff-btn")
+      );
+
+      if (botModeBtn) {
+        botModeBtn.type = "button";
+        botModeBtn.onclick = function (e) {
+          e.preventDefault();
+          mode = "bot";
+          if (diffBox) {
+            diffBox.style.display = "flex";
+            diffBox.classList.add("active", "open", "show");
+          }
+          if (typeof updateModeUI === "function") updateModeUI();
+        };
+      }
+
+      levelButtons.forEach((btn) => {
+        btn.type = "button";
+        const chosenLevel =
+          btn.dataset.botLevel ||
+          btn.dataset.level ||
+          btn.dataset.diff ||
+          (btn.textContent.toLowerCase().includes("asan")
+            ? "easy"
+            : btn.textContent.toLowerCase().includes("çətin")
+            ? "hard"
+            : "medium");
+
+        btn.onclick = function (e) {
+          e.preventDefault();
+          mode = "bot";
+          botLevel = chosenLevel;
+          if (typeof startBotGame === "function") {
+            startBotGame(chosenLevel);
+          } else if (typeof startGame === "function") {
+            startGame("bot", chosenLevel);
+          } else if (typeof initGame === "function") {
+            initGame();
+          }
+        };
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindBotModeControls);
+    } else {
+      bindBotModeControls();
+    }
+  </script>
+</body>
+</html>
