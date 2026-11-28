@@ -761,7 +761,48 @@
       document.addEventListener("DOMContentLoaded", bindBotModeControls);
     } else {
       bindBotModeControls();
+    }document.addEventListener("click", function (e) {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const txt = (btn.textContent || "").trim().toLowerCase();
+  const box = document.querySelector(".bot-difficulty, .difficulty-box, .difficulty-panel, #botDifficultyBox, #difficultyBox");
+  const startScreen = document.querySelector(".start-screen, #startScreen, #menuScreen");
+  const gameScreen = document.querySelector(".game-screen, #gameScreen, #boardScreen, .board-wrap");
+
+  if (txt.includes("bot")) {
+    e.preventDefault();
+    if (typeof mode !== "undefined") mode = "bot";
+    if (box) {
+      box.style.display = "flex";
+      box.classList.add("active", "open", "show");
+    } else if (typeof startBotGame === "function") {
+      startBotGame("medium");
+    } else if (typeof startGame === "function") {
+      startGame("bot", "medium");
+    } else if (typeof initGame === "function") {
+      initGame();
     }
+  } else if (txt.includes("dost") || txt.includes("asan") || txt.includes("orta") || txt.includes("çətin")) {
+    e.preventDefault();
+    if (typeof mode !== "undefined") mode = txt.includes("asan") || txt.includes("orta") || txt.includes("çətin") ? "bot" : "friend";
+    if (txt.includes("asan") && typeof botLevel !== "undefined") botLevel = "easy";
+    if (txt.includes("çətin") && typeof botLevel !== "undefined") botLevel = "hard";
+    if (txt.includes("orta") && typeof botLevel !== "undefined") botLevel = "medium";
+    if (typeof startBotGame === "function" && (txt.includes("asan") || txt.includes("orta") || txt.includes("çətin"))) {
+      startBotGame(typeof botLevel !== "undefined" ? botLevel : "medium");
+    } else if (typeof startGame === "function") {
+      startGame(txt.includes("dost") ? "friend" : "bot");
+    } else if (typeof initGame === "function") {
+      initGame();
+    }
+    if (startScreen) startScreen.classList.remove("active");
+    if (gameScreen) {
+      gameScreen.style.display = "flex";
+      gameScreen.classList.add("active");
+    }
+  }
+});
+    
   </script>
 </body>
 </html>
